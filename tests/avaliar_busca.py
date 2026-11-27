@@ -1,7 +1,7 @@
 """
 Avaliação da BUSCA: a seção certa aparece entre os trechos achados?
 
-Roda sem chave da API (não chama a IA):
+Roda sem chave da API (não chama a IA). Mede a busca completa (híbrida + reranker):
     python tests/avaliar_busca.py
 
 Cada linha: (pergunta, seção que deveria ser encontrada).
@@ -37,6 +37,24 @@ PERGUNTAS = [
     ("Onde vejo os valores a receber?", "CONSULTAR SALDO, VALORES A RECEBER E HISTÓRICO"),
     ("Qual a diferença entre valor líquido faturado e valor do repasse?", "VALOR LÍQUIDO FATURADO E VALOR DO REPASSE"),
     ("Como sei se meu repasse é semanal ou mensal?", "IDENTIFICAR O MODELO DE REPASSE"),
+    # Mesmos assuntos, escritos de outro jeito (evita "decorar" as perguntas).
+    ("Que horas o repasse cai na conta?", "HORÁRIO DO CRÉDITO"),
+    ("Que horas cai o repasse?", "HORÁRIO DO CRÉDITO"),
+    ("A que horas o pagamento entra?", "HORÁRIO DO CRÉDITO"),
+    ("Em que dia o iFood faz o pagamento?", "PERÍODO DE APURAÇÃO E FREQUÊNCIA"),
+    ("O repasse é toda semana?", "PERÍODO DE APURAÇÃO E FREQUÊNCIA"),
+    ("Meu dinheiro ficou preso, por quê?", "REPASSE RETIDO"),
+    ("Um banco bloqueou meu repasse", "REPASSE RETIDO"),
+    ("Quero mudar o banco que recebe", "ALTERAÇÃO DA CONTA"),
+    ("Onde altero os dados bancários?", "ALTERAÇÃO DA CONTA"),
+    ("MEI pode receber em conta pessoal?", "DADOS BANCÁRIOS"),
+    ("Caiu feriado na quarta, quando recebo?", "FERIADOS"),
+    ("O que significa status agendado?", "STATUS DO REPASSE"),
+    ("Por que o valor veio dividido em partes?", "DEPÓSITOS FRACIONADOS OU AUSENTES"),
+    ("Como abro um chamado?", "ATENDIMENTO"),
+    ("O que é descontado do valor que recebo?", "COMO FUNCIONA O REPASSE"),
+    ("Dinheiro pago na entrega passa pelo iFood?", "PAGAMENTOS RECEBIDOS DIRETAMENTE"),
+    ("Como baixo o relatório financeiro?", "EXPORTAR O EXTRATO FINANCEIRO"),
 ]
 
 

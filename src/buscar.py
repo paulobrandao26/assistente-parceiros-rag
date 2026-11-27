@@ -1,68 +1,127 @@
 """
-ETAPA 2 DO RAG: buscar os trechos mais parecidos com a pergunta.
+ETAPA 2 DO RAG: buscar os trechos certos para a pergunta.
+
+A busca tem 3 passos:
+1. Semântica: acha trechos com o mesmo SENTIDO (mesmo com palavras diferentes).
+2. Palavra-chave (BM25): acha trechos com as MESMAS PALAVRAS da pergunta.
+   -> As duas listas são juntadas pelo RRF (fusão por posição).
+3. Reranker: um segundo modelo lê "pergunta + trecho" juntos e dá a nota final.
 
 Teste sozinho:
     python src/buscar.py
 """
 
 import json
+import re
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from sentence_transformers import SentenceTransformer
+from rank_bm25 import BM25Okapi
+from sentence_transformers import CrossEncoder, SentenceTransformer
 
 ARQUIVO_BASE = Path(__file__).parent.parent / "data" / "base.json"
 
-# Quantos trechos mandamos para a IA ler.
-QUANTIDADE_TRECHOS = 4
+# Reranker multilíngue pequeno (cross-encoder).
+MODELO_RERANKER = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
+
+QUANTIDADE_CANDIDATOS = 15  # quantos trechos cada busca entrega para o reranker
+QUANTIDADE_TRECHOS = 4      # quantos trechos vão para a IA ler
+
+PALAVRAS_IGNORADAS = set(
+    "a o as os um uma de do da dos das em no na nos nas por para com e ou "
+    "que qual quais como quando onde se meu minha eu ao foi ser tem esta sao".split()
+)
+
+
+def separar_palavras(texto: str) -> list[str]:
+    """Deixa em minúsculas, tira acentos e palavras comuns ('de', 'o', 'que'...)."""
+    texto = unicodedata.normalize("NFD", texto.lower())
+    texto = "".join(letra for letra in texto if unicodedata.category(letra) != "Mn")
+    palavras = re.findall(r"[a-z0-9]+", texto)
+    return [p for p in palavras if p not in PALAVRAS_IGNORADAS and len(p) > 1]
 
 
 @lru_cache(maxsize=1)
-def carregar_base() -> tuple[SentenceTransformer, list[dict], np.ndarray]:
+def carregar_base():
     """
-    Carrega o modelo e a base uma vez só.
-
-    lru_cache guarda o resultado: da 2ª pergunta em diante é instantâneo.
+    Carrega tudo uma vez só (lru_cache guarda o resultado).
+    Da 2ª pergunta em diante, a busca é rápida.
     """
     if not ARQUIVO_BASE.exists():
         raise FileNotFoundError("Base não encontrada. Rode antes: python src/preparar_base.py")
 
     base = json.loads(ARQUIVO_BASE.read_text(encoding="utf-8"))
-    modelo = SentenceTransformer(base["modelo"])
     trechos = base["trechos"]
 
-    # Matriz: uma linha por trecho, uma coluna por número do vetor.
+    modelo = SentenceTransformer(base["modelo"])
     vetores = np.array([t["vetor"] for t in trechos])
+    bm25 = BM25Okapi([separar_palavras(t["texto"]) for t in trechos])
+    reranker = CrossEncoder(MODELO_RERANKER)
 
-    return modelo, trechos, vetores
+    return trechos, modelo, vetores, bm25, reranker
+
+
+def busca_semantica(pergunta: str) -> list[int]:
+    """Passo 1: posições dos trechos, do mais parecido em SENTIDO para o menos."""
+    _, modelo, vetores, _, _ = carregar_base()
+    vetor_pergunta = modelo.encode("query: " + pergunta, normalize_embeddings=True)
+    notas = vetores @ vetor_pergunta  # similaridade de cosseno (vetores com tamanho 1)
+    return list(np.argsort(notas)[::-1])
+
+
+def busca_palavra_chave(pergunta: str) -> list[int]:
+    """
+    Passo 2: posições dos trechos, do que mais tem as PALAVRAS da pergunta para o menos.
+
+    BM25 dá mais peso para palavras raras ("CIP", "ERP") do que para
+    palavras que aparecem em todo lugar ("repasse").
+    """
+    _, _, _, bm25, _ = carregar_base()
+    notas = bm25.get_scores(separar_palavras(pergunta))
+    return list(np.argsort(notas)[::-1])
+
+
+def juntar_por_posicao(*listas: list[int], k: int = 60) -> list[int]:
+    """
+    RRF (Reciprocal Rank Fusion): cada lista dá 1 / (k + posição) para o trecho.
+    Quem aparece bem colocado nas duas listas soma mais e sobe.
+    Usa só a POSIÇÃO, então não importa que as notas das buscas tenham escalas diferentes.
+    """
+    pontos = {}
+    for lista in listas:
+        for posicao, indice in enumerate(lista, start=1):
+            pontos[indice] = pontos.get(indice, 0) + 1 / (k + posicao)
+    return sorted(pontos, key=pontos.get, reverse=True)
 
 
 def buscar(pergunta: str, quantidade: int = QUANTIDADE_TRECHOS) -> list[dict]:
-    """Devolve os trechos mais parecidos, do mais para o menos parecido."""
-    modelo, trechos, vetores = carregar_base()
+    """Busca completa: semântica + palavra-chave -> RRF -> reranker."""
+    trechos, _, _, _, reranker = carregar_base()
 
-    vetor_pergunta = modelo.encode("query: " + pergunta, normalize_embeddings=True)
+    candidatos = juntar_por_posicao(
+        busca_semantica(pergunta)[:QUANTIDADE_CANDIDATOS],
+        busca_palavra_chave(pergunta)[:QUANTIDADE_CANDIDATOS],
+    )[:QUANTIDADE_CANDIDATOS]
 
-    # Similaridade de cosseno de todos os trechos de uma vez.
-    # Como os vetores têm tamanho 1, cosseno = produto escalar.
-    notas = vetores @ vetor_pergunta
-
-    # argsort ordena do menor para o maior; [::-1] inverte.
-    melhores = np.argsort(notas)[::-1][:quantidade]
+    # Passo 3: o reranker lê a pergunta e o trecho JUNTOS, por isso é mais preciso.
+    # É mais lento, então só roda nos candidatos, não na base inteira.
+    notas = reranker.predict([(pergunta, trechos[i]["texto"]) for i in candidatos])
+    ordem = np.argsort(notas)[::-1][:quantidade]
 
     return [
         {
-            "secao": trechos[i]["secao"],
-            "texto": trechos[i]["texto"],
-            "fonte": trechos[i]["fonte"],
-            "nota": float(notas[i]),
+            "secao": trechos[candidatos[j]]["secao"],
+            "texto": trechos[candidatos[j]]["texto"],
+            "fonte": trechos[candidatos[j]]["fonte"],
+            "nota": float(notas[j]),
         }
-        for i in melhores
+        for j in ordem
     ]
 
 
 if __name__ == "__main__":
     pergunta = input("Pergunta: ")
     for trecho in buscar(pergunta):
-        print(f"\n[{trecho['nota']:.3f}] {trecho['secao']} — {trecho['fonte']}")
+        print(f"\n[{trecho['nota']:.2f}] {trecho['secao']} — {trecho['fonte']}")

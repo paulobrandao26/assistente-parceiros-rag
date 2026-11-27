@@ -13,6 +13,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 import responder
+from buscar import juntar_por_posicao, separar_palavras
 from preparar_base import dividir_em_secoes
 
 TRECHO_FALSO = {"secao": "HORÁRIO", "texto": "HORÁRIO\nCai às 18h.", "fonte": "https://exemplo.com", "nota": 0.9}
@@ -33,6 +34,15 @@ class TestDividirEmSecoes(unittest.TestCase):
     def test_secoes_ignoradas(self):
         texto = "LIMITES DA CONSULTA\nNão calcula valores.\n\nFERIADOS\nSem regra fixa."
         self.assertEqual([s["secao"] for s in dividir_em_secoes(texto)], ["FERIADOS"])
+
+
+class TestBusca(unittest.TestCase):
+    def test_separar_palavras_tira_acento_e_palavras_comuns(self):
+        self.assertEqual(separar_palavras("Qual é o HORÁRIO do crédito?"), ["horario", "credito"])
+
+    def test_rrf_sobe_quem_esta_bem_nas_duas_listas(self):
+        # O trecho 2 é 2º nas duas listas; o 0 e o 1 são 1º em uma só e último na outra.
+        self.assertEqual(juntar_por_posicao([0, 2, 3, 1], [1, 2, 3, 0])[0], 2)
 
 
 class TestResponder(unittest.TestCase):

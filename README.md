@@ -12,36 +12,47 @@ RAG significa *Retrieval-Augmented Generation*: antes de a IA responder, o siste
           PREPARAR (1 vez)                        A CADA PERGUNTA
  .txt ──► dividir por seção ──► vetores ──► base.json
                                               │
- pergunta ──► vetor da pergunta ──► comparar ─┘──► 4 trechos mais parecidos
-                                                          │
-                                  Claude lê pergunta + trechos ──► resposta + fonte
+ pergunta ─┬─► busca semântica (sentido) ──────┐
+           └─► busca por palavra-chave (BM25) ─┴─► junta (RRF) ─► reranker ─► 4 melhores trechos
+                                                                                  │
+                                              Claude lê pergunta + trechos ──► resposta + fonte
 ```
 
 | Arquivo | Passo | O que faz |
 |---|---|---|
 | `src/preparar_base.py` | Preparar | Lê os `.txt`, cria **um trecho por seção** e gera os vetores (embeddings) |
-| `src/buscar.py` | **R**etrieval | Transforma a pergunta em vetor e pega os 4 trechos mais parecidos (similaridade de cosseno) |
+| `src/buscar.py` | **R**etrieval | Busca híbrida (semântica + BM25), junta as listas com RRF e reordena com um reranker |
 | `src/responder.py` | **A**ugmented + **G**eneration | Monta o texto com os trechos numerados e pede a resposta ao Claude |
 | `src/app.py` | Tela | Interface web em Streamlit |
-| `tests/avaliar_busca.py` | Avaliação | 22 perguntas reais com a seção certa esperada |
+| `tests/avaliar_busca.py` | Avaliação | 39 perguntas reais com a seção certa esperada |
 | `tests/test_rag.py` | Testes | Testes das partes que não dependem da IA |
 
 ## Decisões e por quê
 
 - **Um trecho por seção.** Cada seção dos documentos trata de um assunto só (ex.: "REPASSE RETIDO"). Cortar por tamanho misturava assuntos e separava o título da explicação.
 - **Modelo de embeddings `multilingual-e5-base`.** Ele entende português melhor que o anterior (MiniLM). Os modelos e5 pedem o prefixo `query:` na pergunta e `passage:` no texto.
-- **Só busca semântica.** Testei misturar com busca por palavra-chave, mas ela piorou: a palavra "repasse" aparece em quase todo trecho e puxava resultados errados.
-- **4 trechos para a IA.** A seção certa às vezes vem em 2º, 3º ou 4º lugar. Mandar 4 trechos curtos garante que ela esteja no texto que a IA lê.
+- **Busca híbrida.** A semântica entende perguntas com outras palavras ("dinheiro preso" ≈ "retido"). A palavra-chave (BM25) acerta termos exatos ("CIP", "ERP", "MEI") e dá pouco peso para palavras que aparecem em tudo, como "repasse".
+- **RRF para juntar.** As duas buscas dão notas em escalas diferentes. O RRF usa só a posição de cada trecho nas listas, então não precisa ajustar pesos.
+- **Reranker no fim.** A busca por vetores compara a pergunta e o trecho separados. O reranker (cross-encoder `mmarco-mMiniLMv2`) lê os dois juntos e é mais preciso, mas é mais lento, por isso só roda nos 15 candidatos.
+- **4 trechos para a IA.** Se a seção certa não ficar em 1º lugar, ela ainda chega ao texto que a IA lê.
 - **Regras no prompt contra invenção.** A IA só pode usar os trechos, deve dizer "Não encontrei essa informação" quando eles não respondem e precisa citar a fonte.
 
 ## Resultado da avaliação da busca
 
-| Versão | Seção certa em 1º lugar | Seção certa entre os trechos enviados à IA |
-|---|---|---|
-| Antes (MiniLM + busca híbrida, trechos por tamanho) | 10 de 22 | 12 de 22 |
-| **Agora** (e5-base, um trecho por seção) | **19 de 22** | **22 de 22** |
+Teste com 39 perguntas: 22 diretas e 17 escritas de outro jeito, para não "decorar" as perguntas.
 
-Erro que continua: "Qual dia da semana o iFood paga?" fica em 4º lugar, porque o texto diz "quartas-feiras" e não "dia da semana". Como vão 4 trechos para a IA, a resposta ainda sai certa.
+| Versão | Seção certa em 1º lugar | Entre os 4 trechos enviados à IA |
+|---|---|---|
+| Só semântica (e5-base) | 30 de 39 | 34 de 39 |
+| Só palavra-chave (BM25) | 20 de 39 | 33 de 39 |
+| Híbrida (semântica + BM25 + RRF) | 27 de 39 | 36 de 39 |
+| **Híbrida + reranker (atual)** | **33 de 39** | **37 de 39** |
+
+Também testei modelos semânticos maiores (`e5-large`, `bge-m3`) e outro reranker (`bge-reranker-v2-m3`). Nenhum deles foi melhor.
+
+Exemplo que motivou a mudança: "Que horas o repasse cai na conta?" trazia "FERIADOS" só com a busca semântica. Agora traz "HORÁRIO DO CRÉDITO" em 1º lugar.
+
+Erros que continuam: "O que é descontado do valor que recebo?" e "Como sei se meu repasse é semanal ou mensal?". No segundo, a seção que vem em 1º ("Período de apuração e frequência") também responde à pergunta.
 
 ## Como rodar
 
