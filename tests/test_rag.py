@@ -1,5 +1,5 @@
 """
-Testes rápidos das partes que não dependem da IA.
+Testes rápidos. A IA é substituída por uma "falsa" (mock): não gasta nada e não precisa de chave.
 
 Rodar:
     python -m unittest discover tests
@@ -8,7 +8,8 @@ Rodar:
 import sys
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
@@ -62,6 +63,42 @@ class TestResponder(unittest.TestCase):
         contexto = responder.montar_contexto([TRECHO_FALSO, TRECHO_FALSO])
         self.assertIn("[1] Fonte: https://exemplo.com", contexto)
         self.assertIn("[2] Fonte:", contexto)
+
+
+def ia_falsa(stop_reason="end_turn", texto="Cai entre 18h e 18h30. Fonte: [1]"):
+    """Cria um cliente falso que devolve uma resposta pronta, no formato da API."""
+    cliente = MagicMock()
+    cliente.beta.messages.create.return_value = SimpleNamespace(
+        stop_reason=stop_reason,
+        content=[SimpleNamespace(type="text", text=texto)],
+    )
+    return cliente
+
+
+class TestPerguntarParaIA(unittest.TestCase):
+    def test_envia_regras_e_trechos_numerados(self):
+        cliente = ia_falsa()
+        with patch.object(responder.anthropic, "Anthropic", return_value=cliente):
+            resposta = responder.perguntar_para_ia("Que horas cai?", [TRECHO_FALSO])
+
+        enviado = cliente.beta.messages.create.call_args.kwargs
+        self.assertEqual(enviado["system"], responder.INSTRUCOES)
+        self.assertEqual(enviado["model"], responder.MODELO_IA)
+        self.assertIn("[1] Fonte: https://exemplo.com", enviado["messages"][0]["content"])
+        self.assertIn("Pergunta: Que horas cai?", enviado["messages"][0]["content"])
+        self.assertEqual(resposta, "Cai entre 18h e 18h30. Fonte: [1]")
+
+    def test_recusa_da_ia_vira_mensagem_simples(self):
+        cliente = ia_falsa(stop_reason="refusal", texto="")
+        with patch.object(responder.anthropic, "Anthropic", return_value=cliente):
+            resposta = responder.perguntar_para_ia("Pergunta", [TRECHO_FALSO])
+        self.assertEqual(resposta, "Não consegui responder essa pergunta.")
+
+    def test_com_chave_usa_a_ia(self):
+        with patch.object(responder, "buscar", return_value=[TRECHO_FALSO]),              patch.dict("os.environ", {"ANTHROPIC_API_KEY": "chave-de-teste"}),              patch.object(responder, "perguntar_para_ia", return_value="ok") as ia:
+            resultado = responder.responder("Que horas cai?")
+        ia.assert_called_once()
+        self.assertEqual(resultado["resposta"], "ok")
 
 
 if __name__ == "__main__":

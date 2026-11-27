@@ -39,20 +39,32 @@ RAG significa *Retrieval-Augmented Generation*: antes de a IA responder, o siste
 
 ## Resultado da avaliação da busca
 
-Teste com 39 perguntas: 22 diretas e 17 escritas de outro jeito, para não "decorar" as perguntas.
+Dois grupos de perguntas, cada uma com a seção certa esperada:
 
-| Versão | Seção certa em 1º lugar | Entre os 4 trechos enviados à IA |
-|---|---|---|
-| Só semântica (e5-base) | 30 de 39 | 34 de 39 |
-| Só palavra-chave (BM25) | 20 de 39 | 33 de 39 |
-| Híbrida (semântica + BM25 + RRF) | 27 de 39 | 36 de 39 |
-| **Híbrida + reranker (atual)** | **33 de 39** | **37 de 39** |
+- **Perguntas de ajuste (39):** usadas para escolher o modelo e os ajustes. Tem 22 diretas e 17 escritas de outro jeito.
+- **Perguntas novas (12):** escritas depois de a busca estar pronta e nunca usadas para ajustar nada. Elas mostram como a busca se sai com perguntas que ela "não viu".
 
-Também testei modelos semânticos maiores (`e5-large`, `bge-m3`) e outro reranker (`bge-reranker-v2-m3`). Nenhum deles foi melhor.
+Todos os números abaixo saem de `python tests/avaliar_busca.py <etapa>`.
 
-Exemplo que motivou a mudança: "Que horas o repasse cai na conta?" trazia "FERIADOS" só com a busca semântica. Agora traz "HORÁRIO DO CRÉDITO" em 1º lugar.
+| Etapa | Ajuste: 1º lugar | Ajuste: entre os 4 enviados | Novas: 1º lugar | Novas: entre os 4 enviados |
+|---|---|---|---|---|
+| `semantica` (e5-base) | 30/39 | 34/39 | 11/12 | 11/12 |
+| `bm25` (palavra-chave) | 20/39 | 33/39 | 9/12 | 12/12 |
+| `hibrida` (semântica + BM25 + RRF) | 28/39 | 35/39 | 10/12 | 11/12 |
+| **`completa` (híbrida + reranker)** | **33/39** | **37/39** | **11/12** | **11/12** |
 
-Erros que continuam: "O que é descontado do valor que recebo?" e "Como sei se meu repasse é semanal ou mensal?". No segundo, a seção que vem em 1º ("Período de apuração e frequência") também responde à pergunta.
+O que os números mostram:
+
+- O reranker é a etapa que mais ajuda nas perguntas de ajuste: de 28 para 33 em 1º lugar.
+- Nas perguntas novas, a busca completa empatou com a só semântica (11 de 12). Com só 12 perguntas, ainda não dá para dizer que ela é melhor nesse grupo.
+- Também testei modelos semânticos maiores (`e5-large`, `bge-m3`) e outro reranker (`bge-reranker-v2-m3`). Nenhum foi melhor.
+
+Exemplo que motivou a busca híbrida: "Que horas o repasse cai na conta?" trazia "FERIADOS" só com a busca semântica. Agora traz "HORÁRIO DO CRÉDITO" em 1º lugar.
+
+Erros que continuam:
+- "O que é descontado do valor que recebo?"
+- "Como sei se meu repasse é semanal ou mensal?" A seção que vem em 1º também responde.
+- "Como comparo as vendas do meu caixa com as do iFood?" Vem "Comparar com o ERP" em vez de "Conferir as vendas".
 
 ## Como rodar
 
@@ -66,17 +78,20 @@ python src/preparar_base.py       # gera data/base.json
 streamlit run src/app.py          # abre a tela
 ```
 
-Sem chave da API, o app funciona em **modo sem IA**: mostra o trecho mais parecido, sem gerar texto.
+Na primeira vez, o programa baixa os modelos de busca (cerca de 1,5 GB). Pode demorar alguns minutos; não está travado.
+
+Sem chave da API, o app funciona em **modo sem IA**: mostra o trecho mais parecido, sem gerar texto. Nesse modo ninguém confere se o trecho responde à pergunta. As recusas ("Não encontrei essa informação", "não tenho acesso à sua conta") vêm das regras 2 e 3 do prompt e só funcionam com a IA ligada.
 
 Testes:
 
 ```bash
-python -m unittest discover tests
-python tests/avaliar_busca.py
+python -m unittest discover tests   # testes rápidos (a IA é simulada, sem custo)
+python tests/avaliar_busca.py       # mede a busca
+python tests/avaliar_respostas.py   # mede as respostas da IA (precisa da chave)
 ```
 
 ## Limitações
 
 - A base tem só 3 artigos (26 trechos); perguntas fora disso não têm resposta.
 - Os textos são resumos dos artigos e não se atualizam sozinhos.
-- A avaliação mede a busca. A qualidade da resposta da IA ainda é conferida à mão.
+- A geração com o Claude ainda não foi medida com a chave real. `tests/avaliar_respostas.py` confere 6 casos: cita a fonte, diz "Não encontrei" fora do tema e não inventa valores da loja.
