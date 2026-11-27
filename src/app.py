@@ -48,6 +48,6 @@ if pergunta and pergunta.strip():
 
     with st.expander("Trechos usados para responder"):
         for numero, trecho in enumerate(resultado["trechos"], start=1):
-            st.markdown(f"**[{numero}] {trecho['secao']}** · similaridade {trecho['nota']:.2f}")
+            st.markdown(f"**[{numero}] {trecho['secao']}** · nota do reranker {trecho['nota']:.2f}")
             st.text(trecho["texto"])
             st.link_button("Abrir fonte", trecho["fonte"])
