@@ -3,3 +3,5 @@ __pycache__/
 *.py[cod]
 .env
 .claude/
+AGENTS.md
+PROGRESSO.md
