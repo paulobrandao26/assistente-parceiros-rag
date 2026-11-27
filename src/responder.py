@@ -31,8 +31,11 @@ Regras:
    explique que não consegue consultar e indique onde ver (segundo os trechos).
 4. No fim, escreva "Fonte:" com o número do trecho usado, ex.: Fonte: [1]."""
 
+# Sem IA não há quem confira se o trecho responde mesmo à pergunta
+# (as regras 2 e 3 acima só valem com a IA ligada). Por isso o aviso.
 MENSAGEM_SEM_CHAVE = (
-    "Modo sem IA (sem chave da API). Este é o trecho mais parecido com a sua pergunta:\n\n"
+    "Modo sem IA (sem chave da API). Este é o trecho mais parecido com a sua pergunta, "
+    "mas ele pode não responder exatamente o que você perguntou:\n\n"
 )
 
 
@@ -82,7 +85,9 @@ def responder(pergunta: str) -> dict:
     trechos = buscar(pergunta)
 
     if not os.environ.get("ANTHROPIC_API_KEY"):
-        return {"resposta": MENSAGEM_SEM_CHAVE + trechos[0]["texto"], "trechos": trechos[:1]}
+        # Troca a 1ª quebra de linha por duas: o título fica separado do texto na tela.
+        trecho = trechos[0]["texto"].replace("\n", "\n\n", 1)
+        return {"resposta": MENSAGEM_SEM_CHAVE + trecho, "trechos": trechos[:1]}
 
     return {"resposta": perguntar_para_ia(pergunta, trechos), "trechos": trechos}
 
