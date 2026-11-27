@@ -1,0 +1,102 @@
+https://blog-parceiros.ifood.com.br/gestao-financeira-no-ifood/
+
+Título: Gestão Financeira no iFood: saiba como fazer neste guia completo!
+
+Autor indicado na página: iFood Mercado.
+Publicação indicada: 13/11/2024.
+Atualização indicada: 10/07/2025.
+Fonte consultada em: 07/11/2026.
+
+Resumo parcial organizado para o protótipo. Não é uma cópia integral do artigo.
+
+ESCOPO DA FONTE
+
+Este artigo é assinado por iFood Mercado.
+
+As orientações abaixo descrevem procedimentos apresentados nessa fonte. A disponibilidade e os nomes das telas devem ser conferidos no Portal da loja.
+
+Este resumo não deve ser usado para definir regras universais de calendário, feriados ou retenção de repasses para restaurantes.
+
+CONSULTAR SALDO, VALORES A RECEBER E HISTÓRICO
+
+Segundo o artigo, o Portal do Parceiro permite acompanhar o saldo de vendas da loja, os valores a pagar e receber e os repasses programados.
+
+Para consultar essas informações, acessar o menu Financeiro no Portal do Parceiro e selecionar o período desejado.
+
+Para consultar os repasses e seus status, acessar:
+
+Financeiro > Histórico de repasses.
+
+O artigo informa que os dados do histórico são atualizados diariamente, com intervalo de até dois dias.
+
+Quando houver mais de uma loja, usar o filtro para selecionar o estabelecimento desejado.
+
+A disponibilidade e os nomes das telas devem ser conferidos no Portal da loja.
+
+IDENTIFICAR O MODELO DE REPASSE
+
+No Portal do Parceiro, acessar:
+
+Financeiro > Dados bancários e contratuais.
+
+Identificar o modelo de repasse ajuda a relacionar a periodicidade dos pagamentos aos períodos de venda.
+
+O modelo e as condições efetivamente aplicáveis devem ser conferidos no cadastro e no contrato da loja.
+
+O QUE É CONCILIAÇÃO FINANCEIRA
+
+Conciliação financeira é a conferência entre as vendas registradas, os lançamentos financeiros e os pagamentos recebidos.
+
+O objetivo é identificar diferenças entre o valor previsto e o valor efetivamente recebido.
+
+CONFERIR AS VENDAS
+
+O artigo orienta comparar os registros do ponto de venda com o Relatório Simplificado de Vendas.
+
+Para exportar esse relatório, indica:
+
+Portal do Parceiro > Desempenho > Exportar.
+
+Selecionar o relatório e preencher as informações solicitadas.
+
+COMPARAR COM O ERP
+
+ERP é o sistema integrado de gestão utilizado pela empresa.
+
+O artigo orienta comparar os valores registrados no ERP com as informações do Extrato Financeiro do iFood.
+
+A comparação deve considerar o modelo de repasse, o período de vendas e os lançamentos aplicáveis.
+
+EXPORTAR O EXTRATO FINANCEIRO
+
+O caminho indicado no artigo é:
+
+Financeiro > Exportar relatório > Extrato Financeiro.
+
+Selecionar o período e as lojas desejadas e solicitar a exportação.
+
+ANALISAR OS LANÇAMENTOS
+
+O extrato apresenta movimentações como vendas, cancelamentos totais ou parciais, créditos e débitos.
+
+Conferir o tipo de movimentação e o campo valor ajuda a identificar o que influenciou o total recebido.
+
+Para investigar diferenças, consultar também o detalhamento financeiro de cada pedido e comparar com os registros do ERP.
+
+PROBLEMAS COM REPASSE
+
+Se o repasse não chegou, verificar os dados bancários e consultar o status e os detalhes no Portal do Parceiro.
+
+Não presumir uma nova data de pagamento nem a causa de uma retenção apenas com base neste resumo.
+
+Se a situação continuar sem esclarecimento, acessar:
+
+Chamados e ajuda.
+
+LIMITES DA CONSULTA
+
+Este documento contém orientações gerais de consulta e conciliação.
+
+Não contém dados financeiros particulares da loja.
+
+O assistente não pode afirmar o saldo, o status ou a data de um repasse individual sem acesso autorizado aos dados correspondentes.

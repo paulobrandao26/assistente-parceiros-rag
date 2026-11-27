@@ -1,0 +1,70 @@
+https://blog-parceiros.ifood.com.br/painel-financeiro/
+
+Título: Painel Financeiro: por que usar para gerir seu negócio
+
+Fonte consultada em: 06/11/2026.
+Publicação indicada na página: 03/02/2026.
+
+Resumo organizado para o protótipo. Não é uma cópia integral do artigo.
+
+O QUE O PAINEL MOSTRA
+
+O Painel Financeiro do Portal do Parceiro reúne informações sobre faturamento, valores recebidos diretamente pela loja, repasses, taxas e comissões, serviços, promoções, ajustes e depósitos.
+
+Também permite consultar dados bancários, arquivos financeiros e a situação dos repasses.
+
+CATEGORIAS DO FATURAMENTO
+
+Taxas e comissões: custos definidos no contrato, como mensalidades.
+
+Serviços e promoções: serviços contratados e investimentos em promoções.
+
+Ajustes: lançamentos como reembolsos e outras correções.
+
+Valor líquido: total líquido faturado a ser recebido pela loja.
+
+VALOR LÍQUIDO FATURADO E VALOR DO REPASSE
+
+O total líquido considera valores recebidos diretamente pela loja e valores que serão repassados pelo iFood.
+
+Pagamentos recebidos diretamente, como dinheiro e vale-alimentação ou vale-refeição, não passaram pelo iFood.
+
+Por isso, o valor líquido faturado não deve ser confundido com o valor que será depositado pelo iFood. Para conferir cada componente, consulte o detalhamento no Portal do Parceiro.
+
+TELA DE FATURAMENTO
+
+Permite consultar pedidos faturados, lançamentos, faturas e taxas.
+
+Valores pagos pelo cliente ao iFood aparecem de forma informativa, e não como custos do parceiro.
+
+Valores recebidos diretamente pela loja são apresentados como ganhos do parceiro.
+
+REPASSES DO MÊS
+
+Apresenta os repasses do período de apuração e sua situação, como pago, agendado ou com falha.
+
+Quando houver produto de antecipação contratado, o painel apresenta as taxas aplicáveis.
+
+TELA DE REPASSES
+
+Apresenta os lançamentos por período de apuração, com categorias consistentes com a tela de faturamento.
+
+Inclui a visão de calculadora e o bloco Depósitos desse repasse.
+
+Quando aplicáveis, as taxas de antecipação são apresentadas em percentual e em valores absolutos, permitindo visualizar seu impacto no valor líquido a receber.
+
+RELATÓRIO DE CONCILIAÇÃO FINANCEIRA
+
+O botão Exportar da tela inicial dá acesso ao Relatório de Conciliação Financeira.
+
+Segundo o artigo, o relatório é atualizado diariamente e apresenta os eventos faturáveis de determinado período.
+
+É uma ferramenta para conferir os detalhes dos valores e apoiar a conciliação financeira.
+
+LIMITES DA CONSULTA
+
+Este documento explica funcionalidades gerais do Painel Financeiro.
+
+Não contém dados individuais de restaurantes nem permite consultar valores reais da conta.
+
+Nomes de campos e telas podem mudar. Para conferir lançamentos, deduções e depósitos específicos, consulte a conta da loja no Portal do Parceiro.

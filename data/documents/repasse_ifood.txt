@@ -1,0 +1,107 @@
+https://blog-parceiros.ifood.com.br/repasse-ifood/
+
+Título: iFood paga que dia? Veja o calendário do repasse e o que fazer se ele não cair
+
+Fonte consultada em: 06/11/2026.
+Atualização indicada na página: 15/09/2026.
+
+Resumo organizado para o protótipo. Não é uma cópia integral do artigo.
+
+COMO FUNCIONA O REPASSE
+
+O repasse transfere ao restaurante os valores devidos pela plataforma, considerando as deduções aplicáveis.
+
+O valor é líquido de comissão do plano contratado, taxas de pagamento online e eventuais tributos retidos na fonte, conforme a legislação vigente.
+
+Cancelamentos, estornos e saldo devedor do período anterior também podem reduzir o valor. O detalhamento das deduções fica no Painel Financeiro do Portal do Parceiro.
+
+PERÍODO DE APURAÇÃO E FREQUÊNCIA
+
+As vendas são apuradas em períodos de sete dias, de segunda-feira a domingo. Apuração semanal não significa pagamento semanal para todos os restaurantes.
+
+No plano tradicional, o repasse ocorre a cada quatro semanas, às quartas-feiras.
+
+Para quem contratou o repasse semanal, o pagamento ocorre semanalmente, às quartas-feiras, conforme as condições contratuais.
+
+HORÁRIO DO CRÉDITO
+
+Segundo o artigo, o crédito costuma ocorrer ao longo do dia do pagamento, geralmente entre 18h e 18h30. O processamento bancário pode levar algumas horas adicionais.
+
+Esse horário não deve ser apresentado como garantia de crédito. O parceiro deve acompanhar o status no Portal e conferir o extrato bancário.
+
+FERIADOS
+
+O artigo informa que não há uma regra pública fixa para quando a quarta-feira do repasse coincide com feriado bancário. O parceiro deve consultar o status no Portal do Parceiro.
+
+PAGAMENTOS RECEBIDOS DIRETAMENTE
+
+Segundo o artigo, pagamentos com vale-refeição, vale-alimentação ou diretamente na entrega vão para a loja sem passar pelo calendário de repasse do iFood.
+
+STATUS DO REPASSE
+
+Em aberto: as vendas ainda estão sendo apuradas.
+
+Agendado: o valor foi calculado e o depósito está programado.
+
+Pago parcialmente: parte do valor foi paga e o restante está pendente.
+
+Pago: o repasse foi concluído. O artigo também orienta considerar o processamento bancário caso o crédito ainda não apareça no extrato.
+
+Saldo devedor: o período fechou negativo e o valor será descontado do próximo repasse.
+
+Falha no depósito: o envio ao banco retornou com erro, geralmente relacionado aos dados bancários.
+
+Retido: o banco destinatário segurou o valor por conta de um contrato externo.
+
+DEPÓSITOS FRACIONADOS OU AUSENTES
+
+Um repasse pode aparecer em mais de um depósito, pois cada bandeira ou registradora processa o valor separadamente.
+
+O parceiro pode consultar os depósitos no detalhamento do repasse no Painel Financeiro.
+
+Se o status estiver como Pago, mas o dinheiro ainda não aparecer, o artigo orienta considerar o processamento ao longo do dia. Se o horário indicado no artigo já passou e o valor continua ausente, orienta abrir um chamado.
+
+REPASSE RETIDO
+
+A retenção pode estar relacionada a contrato de crédito ou negociação de recebíveis vinculado ao CNPJ do negócio.
+
+O iFood aplica as instruções do contrato, direcionando parte ou a totalidade do valor ao terceiro credor.
+
+Para entender ou contestar a retenção, o parceiro deve consultar a instituição responsável pelo contrato. O iFood também pode apoiar a abertura de uma contestação.
+
+DADOS BANCÁRIOS
+
+O artigo orienta verificar:
+
+- Se o banco está homologado pela CIP e identificado como Instituição Domicílio.
+- Se agência e conta estão corretas.
+- Se a conta está ativa e apta a receber depósitos.
+- Se a titularidade atende às condições de cadastro.
+
+Conta de pessoa jurídica deve ter o mesmo CNPJ da loja.
+
+Conta de pessoa física só é aceita na modalidade MEI, com CPF vinculado ao CNPJ cadastrado no iFood.
+
+ALTERAÇÃO DA CONTA
+
+Com perfil de dono no Portal do Parceiro, acessar:
+
+Financeiro > Dados bancários e contratuais > Alterar Conta.
+
+Seguir as instruções apresentadas no Portal e verificar as condições de titularidade.
+
+ATENDIMENTO
+
+Se o problema persistir, acessar:
+
+Chamados e ajuda > Atendimento.
+
+Para valor divergente, o artigo indica a opção Divergência no valor recebido.
+
+LIMITES DA CONSULTA
+
+Este documento descreve orientações gerais da página consultada.
+
+Não permite consultar saldo, calcular o repasse individual ou confirmar a data específica de pagamento de uma loja.
+
+Regras e procedimentos podem mudar. Consulte a fonte oficial, o Portal do Parceiro e as condições contratuais aplicáveis.
