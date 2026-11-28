@@ -28,13 +28,17 @@ SECOES_IGNORADAS = {"ESCOPO DA FONTE", "LIMITES DA CONSULTA"}
 
 
 def eh_titulo(linha: str) -> bool:
-    """Um título é uma linha curta, toda em maiúsculas."""
+    """
+    Um título é uma linha curta, toda em maiúsculas, que começa com letra
+    e tem pelo menos 3 letras (assim "R$ 150,00" não vira título).
+    """
     linha = linha.strip()
+    letras = sum(1 for letra in linha if letra.isalpha())
     return (
-        len(linha) > 0
-        and len(linha) <= 100
+        len(linha) <= 100
+        and letras >= 3
+        and linha[0].isalpha()
         and linha.isupper()
-        and not linha.startswith("-")
     )
 
 
@@ -46,7 +50,7 @@ def dividir_em_secoes(texto: str) -> list[dict]:
     Juntar o título ao conteúdo ajuda a busca (o título resume o assunto).
     """
     secoes = []
-    titulo = None
+    titulo = None  # o texto antes do 1º título (cabeçalho com "Título:" e datas) fica de fora
     linhas = []
 
     for linha in texto.splitlines():
@@ -76,14 +80,22 @@ def ler_documentos() -> list[dict]:
 
     for arquivo in sorted(PASTA_DOCUMENTOS.glob("*.txt")):
         linhas = arquivo.read_text(encoding="utf-8-sig").strip().splitlines()
+        if not linhas:
+            print(f"{arquivo.name}: arquivo vazio, pulei.")
+            continue
+
         fonte = linhas[0].strip()          # 1ª linha: link da fonte
         texto = "\n".join(linhas[1:])      # resto: o conteúdo
 
-        for secao in dividir_em_secoes(texto):
-            secao["fonte"] = fonte
-            trechos.append(secao)
+        if not fonte.startswith("https://"):
+            raise ValueError(f"{arquivo.name}: a 1ª linha deve ser o link https:// da fonte.")
 
-        print(f"{arquivo.name}: {len(trechos)} trechos até agora")
+        secoes = dividir_em_secoes(texto)
+        for secao in secoes:
+            secao["fonte"] = fonte
+        trechos.extend(secoes)
+
+        print(f"{arquivo.name}: {len(secoes)} trechos")
 
     return trechos
 
