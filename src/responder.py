@@ -1,5 +1,7 @@
 """
-ETAPA 3 DO RAG: gerar a resposta com a IA (Claude), usando só os trechos achados.
+ETAPA 3 DO RAG: gerar a resposta com a IA, usando só os trechos achados.
+
+A IA roda na Groq, que tem plano gratuito (chave em https://console.groq.com/keys).
 
 Teste no terminal:
     python src/responder.py
@@ -10,14 +12,16 @@ Sem chave, funciona no "modo sem IA": mostra o trecho mais parecido.
 
 import os
 
-import anthropic
+import groq
 from dotenv import load_dotenv
 
 from buscar import buscar
 
 load_dotenv()  # lê o arquivo .env e coloca a chave em os.environ
 
-MODELO_IA = "claude-opus-5-5"
+# Modelo aberto e gratuito na Groq. Se ele sair do ar, troque só esta linha
+# (lista em https://console.groq.com/docs/models).
+MODELO_IA = "openai/gpt-oss-20b"
 
 # As regras ficam no "system": é a instrução fixa que a IA segue sempre.
 INSTRUCOES = """Você é um assistente de apoio a restaurantes parceiros de delivery.
@@ -53,8 +57,8 @@ def montar_contexto(trechos: list[dict]) -> str:
 
 
 def perguntar_para_ia(pergunta: str, trechos: list[dict]) -> str:
-    """Manda a pergunta + os trechos para o Claude e devolve o texto da resposta."""
-    cliente = anthropic.Anthropic()  # pega ANTHROPIC_API_KEY do ambiente
+    """Manda a pergunta + os trechos para a IA e devolve o texto da resposta."""
+    cliente = groq.Groq()  # pega GROQ_API_KEY do ambiente
 
     # As tags separam o que é conteúdo do que é instrução (ver regra 5).
     mensagem = (
@@ -63,28 +67,24 @@ def perguntar_para_ia(pergunta: str, trechos: list[dict]) -> str:
     )
 
     try:
-        resposta = cliente.beta.messages.create(
+        resposta = cliente.chat.completions.create(
             model=MODELO_IA,
             max_tokens=2000,
-            system=INSTRUCOES,
-            messages=[{"role": "user", "content": mensagem}],
-            # Pergunta simples: esforço baixo deixa a resposta mais rápida e barata.
-            output_config={"effort": "low"},
-            # Recurso extra (beta): se o modelo recusar por segurança,
-            # a própria API tenta de novo com outro modelo.
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
+            temperature=0,  # 0 = respostas mais estáveis, sem "criatividade"
+            messages=[
+                {"role": "system", "content": INSTRUCOES},  # as regras fixas
+                {"role": "user", "content": mensagem},       # trechos + pergunta
+            ],
         )
-    except anthropic.APIError:
-        # Chave errada, sem internet, API sobrecarregada...
+    except groq.APIError:
+        # Chave errada, sem internet, limite do plano grátis...
         # Em vez de mostrar o erro técnico na tela, avisa de forma simples.
         return MENSAGEM_ERRO_IA
 
-    if resposta.stop_reason == "refusal":
+    texto = resposta.choices[0].message.content
+    if not texto:
         return "Não consegui responder essa pergunta."
-
-    # A resposta vem em blocos; pegamos só os de texto.
-    return "".join(bloco.text for bloco in resposta.content if bloco.type == "text")
+    return texto.strip()
 
 
 def responder(pergunta: str) -> dict:
@@ -102,7 +102,7 @@ def responder(pergunta: str) -> dict:
     if not trechos:
         return {"resposta": MENSAGEM_SEM_TRECHOS, "trechos": []}
 
-    if not os.environ.get("ANTHROPIC_API_KEY"):
+    if not os.environ.get("GROQ_API_KEY"):
         # Troca a 1ª quebra de linha por duas: o título fica separado do texto na tela.
         trecho = trechos[0]["texto"].replace("\n", "\n\n", 1)
         return {"resposta": MENSAGEM_SEM_CHAVE + trecho, "trechos": trechos[:1]}
