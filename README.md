@@ -30,6 +30,7 @@ RAG significa *Retrieval-Augmented Generation*: antes de a IA responder, o siste
 ## Decisões e por quê
 
 - **Um trecho por seção.** Cada seção dos documentos trata de um assunto só (ex.: "REPASSE RETIDO"). Cortar por tamanho misturava assuntos e separava o título da explicação.
+- **IA gratuita:** `openai/gpt-oss-20b` na Groq, com temperatura 0 e pouco raciocínio. Medido com a chave real: 6/6 nas respostas, duas vezes seguidas.
 - **Modelo de embeddings `multilingual-e5-base`.** Ele entende português melhor que o anterior (MiniLM). Os modelos e5 pedem o prefixo `query:` na pergunta e `passage:` no texto.
 - **Busca híbrida.** A semântica entende perguntas com outras palavras ("dinheiro preso" ≈ "retido"). A palavra-chave (BM25) acerta termos exatos ("CIP", "ERP", "MEI") e dá pouco peso para palavras que aparecem em tudo, como "repasse".
 - **RRF para juntar.** As duas buscas dão notas em escalas diferentes. O RRF usa só a posição de cada trecho nas listas, então não precisa ajustar pesos.
@@ -95,4 +96,4 @@ python tests/avaliar_respostas.py   # mede as respostas da IA (precisa da chave)
 - A base tem só 3 artigos (26 trechos); perguntas fora disso não têm resposta.
 - Os textos são resumos dos artigos e não se atualizam sozinhos.
 - Antes de publicar: guardar a chave como segredo do servidor (nunca no código) e limitar perguntas por usuário.
-- A geração com a IA ainda não foi medida com a chave real. `tests/avaliar_respostas.py` confere 6 casos: cita a fonte, diz "Não encontrei" fora do tema e não inventa valores da loja.
+- A IA grátis (`gpt-oss-20b` na Groq) às vezes devolve resposta vazia; o código tenta de novo uma vez. `tests/avaliar_respostas.py` confere 6 casos: cita a fonte, diz "Não encontrei" fora do tema e não inventa valores da loja.

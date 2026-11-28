@@ -92,6 +92,7 @@ class TestPerguntarParaIA(unittest.TestCase):
         with patch.object(responder.groq, "Groq", return_value=cliente):
             resposta = responder.perguntar_para_ia("Pergunta", [TRECHO_FALSO])
         self.assertEqual(resposta, "Não consegui responder essa pergunta.")
+        self.assertEqual(cliente.chat.completions.create.call_count, 2)  # tentou de novo
 
     def test_com_chave_usa_a_ia(self):
         with patch.object(responder, "buscar", return_value=[TRECHO_FALSO]), \
