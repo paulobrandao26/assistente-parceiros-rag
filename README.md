@@ -94,4 +94,5 @@ python tests/avaliar_respostas.py   # mede as respostas da IA (precisa da chave)
 
 - A base tem só 3 artigos (26 trechos); perguntas fora disso não têm resposta.
 - Os textos são resumos dos artigos e não se atualizam sozinhos.
+- Antes de publicar: pôr limite de gasto na conta da API, guardar a chave como segredo do servidor (nunca no código) e limitar perguntas por usuário.
 - A geração com o Claude ainda não foi medida com a chave real. `tests/avaliar_respostas.py` confere 6 casos: cita a fonte, diz "Não encontrei" fora do tema e não inventa valores da loja.
