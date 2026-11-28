@@ -106,7 +106,7 @@ def ordenar(pergunta: str, etapa: str) -> list[str]:
     else:
         raise SystemExit("Etapa inválida. Use: semantica, bm25, hibrida ou completa.")
 
-    trechos = carregar_base()[0]
+    trechos = carregar_base()["trechos"]
     return [trechos[i]["secao"] for i in indices[:QUANTIDADE_TRECHOS]]
 
 

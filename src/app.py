@@ -27,7 +27,8 @@ EXEMPLOS = [
 pergunta = None
 
 with st.form("formulario"):
-    digitada = st.text_input("Sua pergunta")
+    # max_chars: limita o tamanho da pergunta (menos custo e menos abuso).
+    digitada = st.text_input("Sua pergunta", max_chars=300)
     if st.form_submit_button("Perguntar", type="primary"):
         pergunta = digitada
 

@@ -21,7 +21,9 @@ import numpy as np
 from rank_bm25 import BM25Okapi
 from sentence_transformers import CrossEncoder, SentenceTransformer
 
+# O formato do base.json é definido em preparar_base.py.
 ARQUIVO_BASE = Path(__file__).parent.parent / "data" / "base.json"
+PASTA_DOCUMENTOS = Path(__file__).parent.parent / "data" / "documents"
 
 # Reranker multilíngue pequeno (cross-encoder).
 MODELO_RERANKER = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
@@ -44,7 +46,7 @@ def separar_palavras(texto: str) -> list[str]:
 
 
 @lru_cache(maxsize=1)
-def carregar_base():
+def carregar_base() -> dict:
     """
     Carrega tudo uma vez só (lru_cache guarda o resultado).
     Da 2ª pergunta em diante, a busca é rápida.
@@ -52,22 +54,30 @@ def carregar_base():
     if not ARQUIVO_BASE.exists():
         raise FileNotFoundError("Base não encontrada. Rode antes: python src/preparar_base.py")
 
+    # Se algum .txt mudou depois da base, a busca usaria texto antigo. Avisa.
+    data_base = ARQUIVO_BASE.stat().st_mtime
+    if any(arquivo.stat().st_mtime > data_base for arquivo in PASTA_DOCUMENTOS.glob("*.txt")):
+        print("AVISO: os documentos mudaram. Rode de novo: python src/preparar_base.py")
+
     base = json.loads(ARQUIVO_BASE.read_text(encoding="utf-8"))
     trechos = base["trechos"]
+    if not trechos:
+        raise ValueError("A base está vazia. Confira os .txt em data/documents.")
 
-    modelo = SentenceTransformer(base["modelo"])
-    vetores = np.array([t["vetor"] for t in trechos])
-    bm25 = BM25Okapi([separar_palavras(t["texto"]) for t in trechos])
-    reranker = CrossEncoder(MODELO_RERANKER)
-
-    return trechos, modelo, vetores, bm25, reranker
+    return {
+        "trechos": trechos,
+        "modelo": SentenceTransformer(base["modelo"]),
+        "vetores": np.array([t["vetor"] for t in trechos]),
+        "bm25": BM25Okapi([separar_palavras(t["texto"]) for t in trechos]),
+        "reranker": CrossEncoder(MODELO_RERANKER),
+    }
 
 
 def busca_semantica(pergunta: str) -> list[int]:
     """Passo 1: posições dos trechos, do mais parecido em SENTIDO para o menos."""
-    _, modelo, vetores, _, _ = carregar_base()
-    vetor_pergunta = modelo.encode("query: " + pergunta, normalize_embeddings=True)
-    notas = vetores @ vetor_pergunta  # similaridade de cosseno (vetores com tamanho 1)
+    base = carregar_base()
+    vetor_pergunta = base["modelo"].encode("query: " + pergunta, normalize_embeddings=True)
+    notas = base["vetores"] @ vetor_pergunta  # similaridade de cosseno (vetores com tamanho 1)
     return list(np.argsort(notas)[::-1])
 
 
@@ -78,8 +88,11 @@ def busca_palavra_chave(pergunta: str) -> list[int]:
     BM25 dá mais peso para palavras raras ("CIP", "ERP") do que para
     palavras que aparecem em todo lugar ("repasse").
     """
-    _, _, _, bm25, _ = carregar_base()
-    notas = bm25.get_scores(separar_palavras(pergunta))
+    palavras = separar_palavras(pergunta)
+    if not palavras:
+        return []  # pergunta só com palavras comuns ("o que é?"): nada para comparar
+
+    notas = carregar_base()["bm25"].get_scores(palavras)
     return list(np.argsort(notas)[::-1])
 
 
@@ -98,7 +111,8 @@ def juntar_por_posicao(*listas: list[int], k: int = 60) -> list[int]:
 
 def buscar(pergunta: str, quantidade: int = QUANTIDADE_TRECHOS) -> list[dict]:
     """Busca completa: semântica + palavra-chave -> RRF -> reranker."""
-    trechos, _, _, _, reranker = carregar_base()
+    base = carregar_base()
+    trechos = base["trechos"]
 
     candidatos = juntar_por_posicao(
         busca_semantica(pergunta)[:QUANTIDADE_CANDIDATOS],
@@ -107,7 +121,7 @@ def buscar(pergunta: str, quantidade: int = QUANTIDADE_TRECHOS) -> list[dict]:
 
     # Passo 3: o reranker lê a pergunta e o trecho JUNTOS, por isso é mais preciso.
     # É mais lento, então só roda nos candidatos, não na base inteira.
-    notas = reranker.predict([(pergunta, trechos[i]["texto"]) for i in candidatos])
+    notas = base["reranker"].predict([(pergunta, trechos[i]["texto"]) for i in candidatos])
     ordem = np.argsort(notas)[::-1][:quantidade]
 
     return [
