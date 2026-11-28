@@ -42,11 +42,11 @@ def conferir(resposta: str, esperado: str) -> bool:
 
 
 def main() -> None:
-    if not os.environ.get("ANTHROPIC_API_KEY"):
+    if not os.environ.get("GROQ_API_KEY"):
         from dotenv import load_dotenv
         load_dotenv()
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        raise SystemExit("Coloque ANTHROPIC_API_KEY no arquivo .env antes de rodar.")
+    if not os.environ.get("GROQ_API_KEY"):
+        raise SystemExit("Coloque GROQ_API_KEY no arquivo .env antes de rodar.")
 
     acertos = 0
     for pergunta, esperado in CASOS:

@@ -15,14 +15,14 @@ RAG significa *Retrieval-Augmented Generation*: antes de a IA responder, o siste
  pergunta ─┬─► busca semântica (sentido) ──────┐
            └─► busca por palavra-chave (BM25) ─┴─► junta (RRF) ─► reranker ─► 4 melhores trechos
                                                                                   │
-                                              Claude lê pergunta + trechos ──► resposta + fonte
+                                              IA lê pergunta + trechos   ──► resposta + fonte
 ```
 
 | Arquivo | Passo | O que faz |
 |---|---|---|
 | `src/preparar_base.py` | Preparar | Lê os `.txt`, cria **um trecho por seção** e gera os vetores (embeddings) |
 | `src/buscar.py` | **R**etrieval | Busca híbrida (semântica + BM25), junta as listas com RRF e reordena com um reranker |
-| `src/responder.py` | **A**ugmented + **G**eneration | Monta o texto com os trechos numerados e pede a resposta ao Claude |
+| `src/responder.py` | **A**ugmented + **G**eneration | Monta o texto com os trechos numerados e pede a resposta à IA (Groq, gratuita) |
 | `src/app.py` | Tela | Interface web em Streamlit |
 | `tests/avaliar_busca.py` | Avaliação | 39 perguntas reais com a seção certa esperada |
 | `tests/test_rag.py` | Testes | Testes das partes que não dependem da IA |
@@ -73,7 +73,7 @@ python -m venv .venv
 .venv\Scripts\activate            # Windows
 pip install -r requirements.txt
 
-copy .env.example .env            # coloque sua ANTHROPIC_API_KEY no .env
+copy .env.example .env            # coloque sua GROQ_API_KEY no .env (grátis em console.groq.com/keys)
 python src/preparar_base.py       # gera data/base.json
 streamlit run src/app.py          # abre a tela
 ```
@@ -94,5 +94,5 @@ python tests/avaliar_respostas.py   # mede as respostas da IA (precisa da chave)
 
 - A base tem só 3 artigos (26 trechos); perguntas fora disso não têm resposta.
 - Os textos são resumos dos artigos e não se atualizam sozinhos.
-- Antes de publicar: pôr limite de gasto na conta da API, guardar a chave como segredo do servidor (nunca no código) e limitar perguntas por usuário.
-- A geração com o Claude ainda não foi medida com a chave real. `tests/avaliar_respostas.py` confere 6 casos: cita a fonte, diz "Não encontrei" fora do tema e não inventa valores da loja.
+- Antes de publicar: guardar a chave como segredo do servidor (nunca no código) e limitar perguntas por usuário.
+- A geração com a IA ainda não foi medida com a chave real. `tests/avaliar_respostas.py` confere 6 casos: cita a fonte, diz "Não encontrei" fora do tema e não inventa valores da loja.
