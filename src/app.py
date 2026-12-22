@@ -5,6 +5,8 @@ Rodar:
     streamlit run src/app.py
 """
 
+import os
+
 import streamlit as st
 
 from buscar import carregar_base
@@ -22,8 +24,8 @@ def preparar():
 
 
 @st.cache_data(max_entries=200, show_spinner="Buscando nos documentos...")
-def responder_uma_vez(pergunta: str) -> dict:
-    """Pergunta repetida (como as dos exemplos) não gasta a IA de novo."""
+def responder_uma_vez(pergunta: str, com_ia: bool) -> dict:
+    """Pergunta repetida não gasta a IA de novo. `com_ia` separa as respostas de antes e depois da chave."""
     resultado = responder(pergunta)
     if resultado["resposta"] == MENSAGEM_ERRO_IA:
         raise RuntimeError(MENSAGEM_ERRO_IA)  # erro não fica guardado
@@ -71,7 +73,7 @@ if pergunta and pergunta.strip():
 
     st.caption(f"Pergunta: {pergunta}")
     try:
-        resultado = responder_uma_vez(pergunta.strip())
+        resultado = responder_uma_vez(pergunta.strip(), bool(os.environ.get("GROQ_API_KEY")))
     except RuntimeError as erro:
         st.warning(str(erro))
         st.stop()

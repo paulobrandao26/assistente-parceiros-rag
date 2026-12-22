@@ -1,5 +1,6 @@
 """Testa a tela com a busca e a IA simuladas (sem baixar modelo e sem gastar a Groq)."""
 
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -42,6 +43,14 @@ class TestTela(unittest.TestCase):
         tela.button[1].click().run()
         self.assertEqual(tela.warning[0].value, responder.MENSAGEM_ERRO_IA)
         tela.button[1].click().run()
+        self.assertEqual(self.ia.call_count, 2)
+
+    def test_resposta_sem_chave_nao_aparece_depois_que_a_chave_entra(self):
+        tela = self.abrir(return_value=RESPOSTA)
+        with patch.dict(os.environ, GROQ_API_KEY=""):
+            tela.button[1].click().run()
+        with patch.dict(os.environ, GROQ_API_KEY="teste"):
+            tela.button[1].click().run()
         self.assertEqual(self.ia.call_count, 2)
 
 
