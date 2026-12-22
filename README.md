@@ -52,7 +52,7 @@ Todos os números abaixo saem de `python tests/avaliar_busca.py <etapa>`.
 | `semantica` (e5-base) | 30/39 | 34/39 | 11/12 | 11/12 |
 | `bm25` (palavra-chave) | 20/39 | 33/39 | 9/12 | 12/12 |
 | `hibrida` (semântica + BM25 + RRF) | 28/39 | 35/39 | 10/12 | 11/12 |
-| **`completa` (híbrida + reranker)** | **33/39** | **37/39** | **11/12** | **11/12** |
+| **`completa` (híbrida + reranker)** | **33/39** | **38/39** | **11/12** | **11/12** |
 
 O que os números mostram:
 
@@ -95,5 +95,6 @@ python tests/avaliar_respostas.py   # mede as respostas da IA (precisa da chave)
 
 - A base tem só 3 artigos (26 trechos); perguntas fora disso não têm resposta.
 - Os textos são resumos dos artigos e não se atualizam sozinhos.
-- Antes de publicar: guardar a chave como segredo do servidor (nunca no código) e limitar perguntas por usuário.
+- No ar, cada visita pode fazer 10 perguntas, para não gastar o limite grátis da Groq. A chave fica nos *Secrets* do servidor, nunca no código.
+- A tabela de palavras dos modelos fica em meia precisão (`bfloat16`), para caber nos 2,7 GB do Streamlit Community Cloud.
 - A IA grátis (`gpt-oss-20b` na Groq) às vezes devolve resposta vazia; o código tenta de novo uma vez. `tests/avaliar_respostas.py` confere 6 casos: cita a fonte, diz "Não encontrei" fora do tema e não inventa valores da loja.

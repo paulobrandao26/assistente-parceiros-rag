@@ -7,7 +7,28 @@ Rodar:
 
 import streamlit as st
 
-from responder import responder
+from buscar import carregar_base
+from responder import MENSAGEM_ERRO_IA, responder
+
+# O plano grátis da Groq tem poucos pedidos por dia, divididos entre todos os visitantes.
+# shortcut: recarregar a página zera a conta; limitar por IP se houver abuso.
+MAXIMO_PERGUNTAS = 10
+
+
+@st.cache_resource(show_spinner="Ligando o assistente. A primeira vez leva cerca de um minuto...")
+def preparar():
+    """Carrega os modelos uma vez só, mesmo com vários visitantes chegando juntos."""
+    carregar_base()
+
+
+@st.cache_data(max_entries=200, show_spinner="Buscando nos documentos...")
+def responder_uma_vez(pergunta: str) -> dict:
+    """Pergunta repetida (como as dos exemplos) não gasta a IA de novo."""
+    resultado = responder(pergunta)
+    if resultado["resposta"] == MENSAGEM_ERRO_IA:
+        raise RuntimeError(MENSAGEM_ERRO_IA)  # erro não fica guardado
+    return resultado
+
 
 st.set_page_config(page_title="Apoio ao parceiro", page_icon="🍽️")
 
@@ -39,10 +60,21 @@ for coluna, exemplo in zip(colunas, EXEMPLOS):
     if coluna.button(exemplo, use_container_width=True):
         pergunta = exemplo
 
+preparar()
+
 if pergunta and pergunta.strip():
+    feitas = st.session_state.get("feitas", 0)
+    if feitas >= MAXIMO_PERGUNTAS:
+        st.info(f"Você chegou ao limite de {MAXIMO_PERGUNTAS} perguntas deste teste gratuito.")
+        st.stop()
+    st.session_state["feitas"] = feitas + 1
+
     st.caption(f"Pergunta: {pergunta}")
-    with st.spinner("Buscando nos documentos..."):
-        resultado = responder(pergunta)
+    try:
+        resultado = responder_uma_vez(pergunta.strip())
+    except RuntimeError as erro:
+        st.warning(str(erro))
+        st.stop()
 
     st.subheader("Resposta")
     st.write(resultado["resposta"])

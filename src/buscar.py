@@ -18,6 +18,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
+import torch
 from rank_bm25 import BM25Okapi
 from sentence_transformers import CrossEncoder, SentenceTransformer
 
@@ -45,6 +46,22 @@ def separar_palavras(texto: str) -> list[str]:
     return [p for p in palavras if p not in PALAVRAS_IGNORADAS and len(p) > 1]
 
 
+def carregar_leve(classe, nome: str):
+    """
+    Carrega o modelo gastando menos memória (o servidor grátis só tem 2,7 GB).
+
+    A tabela de palavras é a maior parte do modelo e só é consultada, então fica em
+    meia precisão (bfloat16). As contas seguem em float32, que é mais rápido na CPU.
+    """
+    modelo = classe(nome, model_kwargs={"dtype": torch.bfloat16})
+    for parte in modelo.modules():
+        if isinstance(parte, torch.nn.Embedding) and parte.num_embeddings > 100_000:
+            parte.register_forward_hook(lambda _parte, _entrada, saida: saida.float())
+        elif not list(parte.children()):
+            parte.float()
+    return modelo
+
+
 @lru_cache(maxsize=1)
 def carregar_base() -> dict:
     """
@@ -66,10 +83,10 @@ def carregar_base() -> dict:
 
     return {
         "trechos": trechos,
-        "modelo": SentenceTransformer(base["modelo"]),
+        "modelo": carregar_leve(SentenceTransformer, base["modelo"]),
         "vetores": np.array([t["vetor"] for t in trechos]),
         "bm25": BM25Okapi([separar_palavras(t["texto"]) for t in trechos]),
-        "reranker": CrossEncoder(MODELO_RERANKER),
+        "reranker": carregar_leve(CrossEncoder, MODELO_RERANKER),
     }
 
 
